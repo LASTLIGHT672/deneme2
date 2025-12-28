@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>last Store v2 | Premium E-Ticaret</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5; --secondary: #10b981; --dark: #0f172a;
+            --light: #f8fafc; --danger: #ef4444; --gray: #94a3b8;
+        }
+
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
+        body { margin: 0; background-color: var(--light); overflow-x: hidden; }
+        .hidden { display: none !important; }
+
+        /* AUTH SCREEN */
+        #auth-screen {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at top right, #4f46e5, #0f172a);
+            padding: 20px;
+        }
+        .auth-box {
+            background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 24px;
+            width: 100%; max-width: 400px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+        .auth-box h2 { text-align: center; margin-bottom: 25px; color: var(--dark); font-weight: 700; }
+        .auth-box input {
+            width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #e2e8f0;
+            border-radius: 12px; font-size: 1rem;
+        }
+        .auth-box input:focus { border-color: var(--primary); outline: none; }
+        .auth-box button {
+            width: 100%; padding: 14px; background: var(--primary); color: white;
+            border: none; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 15px;
+        }
+        .auth-box button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* NAVIGATION */
+        nav {
+            background: white; padding: 15px 5%; display: flex; justify-content: space-between;
+            align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--dark); cursor: pointer; }
+        .logo span { color: var(--primary); }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-right i { font-size: 1.3rem; cursor: pointer; color: var(--dark); position: relative; }
+        .badge {
+            position: absolute; -8px; right: -10px; background: var(--danger);
+            color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 50%;
+        }
+
+        /* RESPONSIVE MENU (HAMBURGER) */
+        .side-menu {
+            position: fixed; left: -300px; top: 0; width: 280px; height: 100%;
+            background: var(--dark); color: white; z-index: 2000; padding: 40px 20px;
+        }
+        .side-menu.active { left: 0; }
+        .side-menu a {
+            display: block; color: #cbd5e1; text-decoration: none; padding: 15px;
+            border-radius: 10px; margin-bottom: 10px; font-size: 1.1rem;
+        }
+        .side-menu a:hover { background: #1e293b; color: white; }
+
+        /* PRODUCT GRID */
+        .container { padding: 30px 5%; max-width: 1400px; margin: auto; }
+        .balance-info {
+            background: linear-gradient(90deg, var(--dark), var(--primary));
+            color: white; padding: 25px; border-radius: 20px; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+        }
+        .product-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px;
+        }
+        .product-card {
+            background: white; border-radius: 20px; overflow: hidden; border: 1px solid #f1f5f9;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); cursor: pointer;
+        }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .product-card img { width: 100%; height: 220px; object-fit: cover; }
+        .product-content { padding: 20px; }
+        .product-content h3 { margin: 0; font-size: 1.1rem; color: var(--dark); }
+        .product-content .price { color: var(--primary); font-weight: 700; font-size: 1.3rem; margin: 10px 0; }
+
+        /* MODAL */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 20px;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 24px; width: 100%; max-width: 800px;
+            position: relative; display: flex; flex-wrap: wrap; gap: 30px;
+        }
+        .close-modal { position: absolute; right: 20px; top: 20px; font-size: 2rem; cursor: pointer; }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 768px) {
+            .nav-right span { display: none; }
+            .modal-content { flex-direction: column; }
+            .modal-content img { width: 100% !important; height: auto !important; }
+        }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        th { background: #f8fafc; color: var(--gray); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-box">
+            <h2 id="auth-title">Giriş Yap</h2>
+            <input type="email" id="email" placeholder="E-posta Adresiniz">
+            <input type="password" id="password" placeholder="Şifreniz">
+            <button onclick="handleAuth()">Devam Et</button>
+            <p style="text-align:center; font-size: 0.9rem; margin-top: 15px; cursor:pointer;" onclick="toggleAuth()">
+                <span id="toggle-text">Hesabınız yok mu? Kayıt Ol</span>
+            </p>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <nav>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-bars" onclick="document.getElementById('side-menu').classList.add('active')"></i>
+                <div class="logo">GEMINI<span>STORE</span></div>
+            </div>
+            <div class="nav-right">
+                <i class="fas fa-wallet" onclick="showSection('deposit-section')" title="Para Yatır"></i>
+                <i class="fas fa-shopping-basket" onclick="showSection('cart-section')">
+                    <span class="badge" id="cart-count">0</span>
+                </i>
+                <i class="fas fa-user-circle" onclick="showSection('profile-section')"></i>
+                <i id="admin-icon" class="fas fa-shield-alt hidden" onclick="showSection('admin-section')"></i>
+                <i class="fas fa-sign-out-alt" onclick="logout()"></i>
+            </div>
+        </nav>
+
+        <div id="side-menu" class="side-menu">
+            <div style="text-align:right; font-size: 1.5rem; cursor:pointer;" onclick="document.getElementById('side-menu').classList.remove('active')">&times;</div>
+            <h2 style="margin-bottom: 30px;">Kategoriler</h2>
+            <a href="#" onclick="filterCat('Tümü')"><i class="fas fa-th-large"></i> Tüm Ürünler</a>
+            <a href="#" onclick="filterCat('Telefon')"><i class="fas fa-mobile-alt"></i> Telefonlar</a>
+            <a href="#" onclick="filterCat('Tablet')"><i class="fas fa-tablet-alt"></i> Tabletler</a>
+            <a href="#" onclick="filterCat('Teknoloji')"><i class="fas fa-laptop"></i> Teknoloji</a>
+            <hr style="border-color: #334155; margin: 20px 0;">
+            <a href="#" onclick="logout()"><i class="fas fa-power-off"></i> Çıkış Yap</a>
+        </div>
+
+        <div class="container">
+            <div class="balance-info">
+                <div>
+                    <small style="opacity: 0.8;">Hoş geldin, <span id="user-name-display">...</span></small>
+                    <h2 style="margin: 0;" id="balance-display">0.00 ₺</h2>
+                </div>
+                <button onclick="showSection('deposit-section')" style="padding: 10px 20px; border-radius: 10px; border:none; background: var(--secondary); color:white; font-weight: 600; cursor:pointer;">
+                    + Para Yatır
+                </button>
+            </div>
+
+            <section id="shop-section">
+                <h2 id="current-cat">Popüler Ürünler</h2>
+                <div class="product-grid" id="product-list"></div>
+            </section>
+
+            <section id="deposit-section" class="hidden">
+                <h2>Cüzdana Para Yükle</h2>
+                <div class="auth-box" style="max-width: 500px; margin: auto; box-shadow: none; border: 1px solid #eee;">
+                    <label>Yüklenecek Tutar (₺)</label>
+                    <input type="number" id="deposit-amount" placeholder="Örn: 5000">
+                    <label>Kart Numarası</label>
+                    <input type="text" placeholder="**** **** **** ****" maxlength="16">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="AA/YY">
+                        <input type="text" placeholder="CVC">
+                    </div>
+                    <button onclick="addBalance()" style="background: var(--secondary);">Yüklemeyi Tamamla</button>
+                </div>
+            </section>
+
+            <section id="cart-section" class="hidden">
+                <h2>Alışveriş Sepeti</h2>
+                <div id="cart-list"></div>
+                <div style="text-align:right; margin-top: 30px; background: white; padding: 20px; border-radius: 15px;">
+                    <h3>Toplam: <span id="total-price">0.00</span> ₺</h3>
+                    <button onclick="checkout()" style="background: var(--primary); color:white; padding: 15px 40px; border:none; border-radius: 12px; font-weight:700; cursor:pointer;">Satın Al</button>
+                </div>
+            </section>
+
+            <section id="profile-section" class="hidden">
+                <h2>Hesabım</h2>
+                <div class="auth-box" style="max-width: 500px; margin: auto; box-shadow: none; border: 1px solid #eee;">
+                    <p><strong>E-posta:</strong> <span id="profile-email"></span></p>
+                    <hr>
+                    <input type="password" id="new-password" placeholder="Yeni Şifre">
+                    <button onclick="updatePassword()">Şifreyi Güncelle</button>
+                </div>
+            </section>
+
+            <section id="admin-section" class="hidden">
+                <h2>Yönetim Paneli</h2>
+                <table>
+                    <thead>
+                        <tr><th>Kullanıcı</th><th>Şifre</th><th>Durum</th><th>İşlem</th></tr>
+                    </thead>
+                    <tbody id="admin-user-list"></tbody>
+                </table>
+            </section>
+        </div>
+    </div>
+
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modal-img-container" style="flex: 1; min-width: 250px;"></div>
+            <div id="modal-details" style="flex: 1.5; min-width: 250px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        let users = JSON.parse(localStorage.getItem('gstore_users')) || [
+            { email: 'veli672@test.com', pass: '123456', role: 'admin', balance: 50000 }
+        ];
+        let currentUser = null;
+        let cart = [];
+        let isLoginMode = true;
+
+        const products = [
+            { id: 1, name: "iPhone 15 Pro Max", price: 82000, cat: "Telefon", img: "https://picsum.photos/id/160/400/300", desc: "Titanyum gövde ve güçlü A17 Pro çip." },
+            { id: 2, name: "Samsung S24 Ultra", price: 68000, cat: "Telefon", img: "https://picsum.photos/id/1/400/300", desc: "S-Pen desteği ve 200MP yapay zeka kamera." },
+            { id: 3, name: "Macbook Pro M3", price: 94000, cat: "Teknoloji", img: "https://picsum.photos/id/20/400/300", desc: "Yaratıcı profesyoneller için maksimum performans." },
+            { id: 4, name: "iPad Pro 12.9", price: 45000, cat: "Tablet", img: "https://picsum.photos/id/0/400/300", desc: "M2 çipli, Liquid Retina XDR ekran." },
+            { id: 5, name: "Sony PS5 Slim", price: 21000, cat: "Teknoloji", img: "https://picsum.photos/id/96/400/300", desc: "4K oyun deneyimi ve SSD hızı." },
+            { id: 6, name: "Xiaomi Pad 6", price: 12000, cat: "Tablet", img: "https://picsum.photos/id/2/400/300", desc: "Fiyat performans odaklı güçlü tablet." },
+            { id: 7, name: "AirPods Max", price: 19000, cat: "Teknoloji", img: "https://picsum.photos/id/48/400/300", desc: "Yüksek sadakatli ses ve aktif gürültü engelleme." },
+            { id: 8, name: "Dyson V15", price: 28000, cat: "Teknoloji", img: "https://picsum.photos/id/30/400/300", desc: "Lazer aydınlatmalı akıllı kablosuz süpürge." },
+            { id: 9, name: "Asus ROG Phone 8", price: 55000, cat: "Telefon", img: "https://picsum.photos/id/119/400/300", desc: "Oyuncular için tasarlanmış canavar telefon." },
+            { id: 10, name: "Nothing Phone 2", price: 32000, cat: "Telefon", img: "https://picsum.photos/id/3/400/300", desc: "Eşsiz Glyph arayüzü ve sade tasarım." }
+        ];
+
+        // --- AUTH ---
+        function toggleAuth() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? "Giriş Yap" : "Kayıt Ol";
+            document.getElementById('toggle-text').innerText = isLoginMode ? "Hesabınız yok mu? Kayıt Ol" : "Zaten hesabınız var mı? Giriş Yap";
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('email').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            if (!email || !pass) return alert("Alanları doldurun!");
+
+            if (isLoginMode) {
+                const user = users.find(u => u.email === email && u.pass === pass);
+                if (user) { currentUser = user; initApp(); }
+                else alert("Hatalı giriş!");
+            } else {
+                if (users.find(u => u.email === email)) return alert("Bu e-posta zaten var!");
+                users.push({ email, pass, role: 'user', balance: 0 });
+                localStorage.setItem('gstore_users', JSON.stringify(users));
+                alert("Kayıt başarılı! Giriş yapabilirsiniz.");
+                toggleAuth();
+            }
+        }
+
+        function initApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('user-name-display').innerText = currentUser.email.split('@')[0];
+            document.getElementById('profile-email').innerText = currentUser.email;
+            if (currentUser.role === 'admin') document.getElementById('admin-icon').classList.remove('hidden');
+            updateUI();
+            filterCat('Tümü');
+        }
+
+        function updateUI() {
+            document.getElementById('balance-display').innerText = currentUser.balance.toLocaleString('tr-TR') + " ₺";
+            document.getElementById('cart-count').innerText = cart.length;
+            renderCart();
+            updateAdminTable();
+        }
+
+        // --- STORE LOGIC ---
+        function filterCat(cat) {
+            document.getElementById('current-cat').innerText = cat;
+            const filtered = cat === 'Tümü' ? products : products.filter(p => p.cat === cat);
+            const grid = document.getElementById('product-list');
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card" onclick="openProduct(${p.id})">
+                    <img src="${p.img}">
+                    <div class="product-content">
+                        <h3>${p.name}</h3>
+                        <p class="price">${p.price.toLocaleString('tr-TR')} ₺</p>
+                        <small style="color:var(--gray)">${p.cat}</small>
+                    </div>
+                </div>
+            `).join('');
+            showSection('shop-section');
+            document.getElementById('side-menu').classList.remove('active');
+        }
+
+        function openProduct(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('modal-img-container').innerHTML = `<img src="${p.img}" style="width:100%; border-radius:15px; height:300px; object-fit:cover;">`;
+            document.getElementById('modal-details').innerHTML = `
+                <h2>${p.name}</h2>
+                <p style="color:var(--gray); line-height:1.6;">${p.desc}</p>
+                <h2 style="color:var(--primary)">${p.price.toLocaleString('tr-TR')} ₺</h2>
+                <button onclick="addToCart(${p.id})" style="width:100%; padding:15px; background:var(--dark); color:white; border:none; border-radius:12px; font-weight:bold; cursor:pointer;">
+                    Sepete Ekle
+                </button>
+            `;
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+        function addToCart(id) {
+            cart.push(products.find(x => x.id === id));
+            updateUI();
+            closeModal();
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-list');
+            let total = 0;
+            if (cart.length === 0) list.innerHTML = "<p>Sepetiniz boş.</p>";
+            else {
+                list.innerHTML = cart.map((p, i) => {
+                    total += p.price;
+                    return `<div style="display:flex; justify-content:space-between; align-items:center; background:white; padding:15px; border-radius:12px; margin-bottom:10px;">
+                        <span>${p.name}</span>
+                        <span><b>${p.price.toLocaleString('tr-TR')} ₺</b> <i class="fas fa-trash" style="color:var(--danger); margin-left:15px; cursor:pointer;" onclick="removeFromCart(${i})"></i></span>
+                    </div>`;
+                }).join('');
+            }
+            document.getElementById('total-price').innerText = total.toLocaleString('tr-TR');
+        }
+
+        function removeFromCart(i) { cart.splice(i, 1); updateUI(); }
+
+        // --- MONEY & ACCOUNT ---
+        function addBalance() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            if (isNaN(amount) || amount <= 0) return alert("Geçersiz tutar!");
+            currentUser.balance += amount;
+            saveUsers();
+            updateUI();
+            alert("Bakiye başarıyla yüklendi!");
+            showSection('shop-section');
+        }
+
+        function checkout() {
+            const total = cart.reduce((sum, p) => sum + p.price, 0);
+            if (total > currentUser.balance) return alert("Bakiye yetersiz! Lütfen para yükleyin.");
+            if (cart.length === 0) return alert("Sepet boş!");
+            
+            currentUser.balance -= total;
+            cart = [];
+            saveUsers();
+            updateUI();
+            alert("Satın alma başarılı! Ürünleriniz yola çıktı.");
+            showSection('shop-section');
+        }
+
+        function updatePassword() {
+            const np = document.getElementById('new-password').value;
+            if (np.length < 4) return alert("Çok kısa!");
+            currentUser.pass = np;
+            saveUsers();
+            alert("Şifre değişti. Tekrar giriş yapın.");
+            logout();
+        }
+
+        function saveUsers() {
+            const idx = users.findIndex(u => u.email === currentUser.email);
+            users[idx] = currentUser;
+            localStorage.setItem('gstore_users', JSON.stringify(users));
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function updateAdminTable() {
+            document.getElementById('admin-user-list').innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.email}</td>
+                    <td>${u.pass}</td>
+                    <td>${u.role}</td>
+                    <td>${u.role !== 'admin' ? `<button onclick="deleteUser('${u.email}')" style="color:var(--danger); border:none; background:none; cursor:pointer;">Sil</button>` : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteUser(email) {
+            if(confirm('Silinsin mi?')) {
+                users = users.filter(u => u.email !== email);
+                localStorage.setItem('gstore_users', JSON.stringify(users));
+                updateAdminTable();
+            }
+        }
+
+        function logout() { location.reload(); }
+    </script>
+</body>
+</html>
